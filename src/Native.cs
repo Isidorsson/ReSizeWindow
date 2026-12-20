@@ -22,7 +22,8 @@ namespace ReSizeWindow
         public const int VK_CONTROL = 0x11;
         public const int VK_LWIN = 0x5B;
         public const int VK_RWIN = 0x5C;
-        // Unassigned virtual key. Tapping it while Win is held stops the Start menu opening on release.
+        public const int VK_LMENU = 0xA4;
+        // Unassigned virtual key. Tapping it while Win or Alt is held stops the Start menu or menu bar opening on release.
         public const byte VK_MENU_MASK = 0xE8;
         public const uint KEYEVENTF_EXTENDEDKEY = 0x1;
         public const uint KEYEVENTF_KEYUP = 0x2;

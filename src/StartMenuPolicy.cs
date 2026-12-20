@@ -1,9 +1,10 @@
 namespace ReSizeWindow
 {
-    // Decides whether a Win key release should be kept from opening the Start menu.
+    // Decides whether a hold key release should be kept from opening the Start menu (Win)
+    // or activating the window's menu bar (Alt).
     internal sealed class StartMenuPolicy
     {
-        private bool usedDuringHold;
+        private HoldKey? usedKey;
 
         public bool Enabled { get; set; }
         public bool BlockLeftWin { get; set; }
@@ -13,16 +14,16 @@ namespace ReSizeWindow
             Enabled = true;
         }
 
-        public void MarkUsed()
+        public void MarkUsed(HoldKey key)
         {
-            usedDuringHold = true;
+            usedKey = key;
         }
 
-        public bool ShouldMaskRelease(bool isLeftWin)
+        public bool ShouldMaskRelease(HoldKey key, bool isLeftWin)
         {
-            bool mask = usedDuringHold || (Enabled && BlockLeftWin && isLeftWin);
-            usedDuringHold = false;
-            return mask;
+            bool usedForDrag = usedKey == key;
+            if (usedForDrag) usedKey = null;
+            return usedForDrag || (Enabled && BlockLeftWin && isLeftWin);
         }
     }
 }

@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace ReSizeWindow
 {
-    // Win + left drag moves the window under the cursor, Win + right drag resizes it.
-    // Win + Shift + left drag moves the windows touching it as well.
+    // Hold key (Win or Alt) + left drag moves the window under the cursor, hold key + right drag resizes it.
+    // Hold key + Shift + left drag moves the windows touching it as well.
     internal sealed class DragController : IDisposable
     {
         private readonly Native.LowLevelHookProc hookProc;
@@ -17,6 +17,7 @@ namespace ReSizeWindow
         private int releaseMessage;
 
         public bool Enabled { get; set; }
+        public HoldKey HoldKey { get; set; }
 
         public DragController(StartMenuPolicy startMenu, Tiler tiler)
         {
@@ -47,7 +48,7 @@ namespace ReSizeWindow
         private bool Handle(int message, Native.MSLLHOOKSTRUCT info)
         {
             if (session != null) return ContinueDrag(message, info.pt);
-            if (!Enabled || (info.flags & Native.LLMHF_INJECTED) != 0 || !IsWinKeyDown()) return false;
+            if (!Enabled || (info.flags & Native.LLMHF_INJECTED) != 0 || !HoldKeys.IsDown(HoldKey)) return false;
 
             if (message == Native.WM_LBUTTONDOWN) return BeginDrag(DragMode.Move, Native.WM_LBUTTONUP, info.pt);
             if (message == Native.WM_RBUTTONDOWN) return BeginDrag(DragMode.Resize, Native.WM_RBUTTONUP, info.pt);
@@ -62,7 +63,7 @@ namespace ReSizeWindow
             bool maximized = Native.IsZoomed(window);
             if (mode == DragMode.Resize && (maximized || !IsResizable(window))) return false;
 
-            startMenu.MarkUsed();
+            startMenu.MarkUsed(HoldKey);
             // Injecting input makes this process the last input source, which Windows requires before handing over focus.
             StartMenuGuard.TapMaskKey();
             Native.SetForegroundWindow(window);
@@ -121,11 +122,6 @@ namespace ReSizeWindow
         {
             long style = Native.GetWindowLongPtr(window, Native.GWL_STYLE).ToInt64();
             return (style & Native.WS_THICKFRAME) != 0;
-        }
-
-        private static bool IsWinKeyDown()
-        {
-            return Native.IsKeyDown(Native.VK_LWIN) || Native.IsKeyDown(Native.VK_RWIN);
         }
     }
 }

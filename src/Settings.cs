@@ -7,6 +7,7 @@ namespace ReSizeWindow
         private const string KeyPath = @"Software\" + Program.AppName;
         private const string BlockLeftWinName = "BlockLeftWin";
         private const string AutoTilingName = "AutoTiling";
+        private const string HoldKeyName = "HoldKey";
 
         public static bool BlockLeftWin
         {
@@ -18,6 +19,25 @@ namespace ReSizeWindow
         {
             get { return GetFlag(AutoTilingName); }
             set { SetFlag(AutoTilingName, value); }
+        }
+
+        public static HoldKey HoldKey
+        {
+            get
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(KeyPath))
+                {
+                    string name = key == null ? null : key.GetValue(HoldKeyName) as string;
+                    return name == HoldKey.Alt.ToString() ? HoldKey.Alt : HoldKey.Win;
+                }
+            }
+            set
+            {
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(KeyPath))
+                {
+                    key.SetValue(HoldKeyName, value.ToString(), RegistryValueKind.String);
+                }
+            }
         }
 
         private static bool GetFlag(string name)

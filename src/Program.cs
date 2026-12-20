@@ -25,6 +25,7 @@ namespace ReSizeWindow
                 using (var alwaysOnTop = new AlwaysOnTop())
                 {
                     guard.Policy.BlockLeftWin = Settings.BlockLeftWin;
+                    drag.HoldKey = Settings.HoldKey;
                     alwaysOnTop.Toggled += tiler.Refresh;
                     using (new Tray(drag, guard.Policy, alwaysOnTop, tiler)) Application.Run();
                 }

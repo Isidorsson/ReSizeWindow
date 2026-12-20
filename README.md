@@ -1,6 +1,6 @@
 # ReSizeWindow
 
-Move and resize any window on Windows by holding the **Win** key, Linux desktop style. No need to aim for the title bar or a thin border.
+Move and resize any window on Windows by holding the **Win** key (or **Alt**, your choice), Linux desktop style. No need to aim for the title bar or a thin border.
 
 | Action | Result |
 | --- | --- |
@@ -9,11 +9,13 @@ Move and resize any window on Windows by holding the **Win** key, Linux desktop 
 | **Win + right-drag** | Resize from the nearest edge or corner. |
 | **Win + Ctrl + T** | Toggle always on top for the focused window. Does nothing while paused. |
 
+To hold **Alt** instead of Win for moving and resizing, pick it under **Hold key** in the tray menu. Only left Alt counts, since right Alt is AltGr on many layouts. Alt + click and Alt + drag then no longer reach the apps themselves. Win + Ctrl + T stays the same.
+
 For resizing, the window is split into a 3×3 grid. Grab near an edge to move that edge, near a corner to move that corner. Grabbing the middle picks the nearest corner.
 
 While dragging, window edges snap to other windows and to the edges of the screen's work area (15 px, scaled by DPI). Hold **Ctrl** during the drag to turn snapping off.
 
-Releasing Win after a drag does not open the Start menu.
+Releasing Win after a drag does not open the Start menu, and releasing Alt does not activate the menu bar.
 
 ## Download
 
@@ -26,6 +28,7 @@ The exe is unsigned, so Windows SmartScreen may warn on first launch. Choose **M
 The app lives in the system tray. The icon is blue when active and grey when paused.
 
 - **Enabled**: pause or resume. Double-clicking the icon does the same.
+- **Hold key**: the key to hold for moving and resizing, Win (default) or Alt. Remembered between restarts.
 - **Auto tiling**: tile windows automatically (see below). Off by default, remembered between restarts.
 - **Block Start menu on left Win**: tapping left Win alone no longer opens Start. Win shortcuts (Win+E, Win+D, ...) keep working, and right Win or Ctrl+Esc still open Start. Remembered between restarts.
 - **Start with Windows**: launch at login.
@@ -57,7 +60,7 @@ Exit the running app before rebuilding, since Windows locks the exe while it run
 
 ## How it works
 
-Low-level mouse and keyboard hooks (`WH_MOUSE_LL`, `WH_KEYBOARD_LL`). The Win+click is swallowed and the target window is moved with `SetWindowPos`; a group of touching windows moves in a single `DeferWindowPos` batch. Snapping and touch detection work on the visible frame from `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)`, since on Windows 10/11 `GetWindowRect` includes about 7 px of invisible resize border, and the result is converted back to a window rect before it is applied. Auto tiling listens to window events (`SetWinEventHook`) and re-lays out all windows in one batch (`DeferWindowPos`) whenever one appears, closes, minimizes, restores or is dropped. To keep Start closed, the Win key release is held back and replayed after an unassigned key (`vkE8`), so Windows treats Win as part of a shortcut.
+Low-level mouse and keyboard hooks (`WH_MOUSE_LL`, `WH_KEYBOARD_LL`). The click made with the hold key down is swallowed and the target window is moved with `SetWindowPos`; a group of touching windows moves in a single `DeferWindowPos` batch. Snapping and touch detection work on the visible frame from `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)`, since on Windows 10/11 `GetWindowRect` includes about 7 px of invisible resize border, and the result is converted back to a window rect before it is applied. Auto tiling listens to window events (`SetWinEventHook`) and re-lays out all windows in one batch (`DeferWindowPos`) whenever one appears, closes, minimizes, restores or is dropped. To keep Start closed, the Win key release is held back and replayed after an unassigned key (`vkE8`), so Windows treats Win as part of a shortcut. Alt gets the same treatment to keep menu bars closed.
 
 Always on top is a registered hotkey (`RegisterHotKey`) that flips `HWND_TOPMOST` / `HWND_NOTOPMOST` on the focused window. If another app such as PowerToys already owns Win+Ctrl+T, a tray notification says so and the shortcut stays off.
 

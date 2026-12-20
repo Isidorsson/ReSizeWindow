@@ -13,7 +13,7 @@ namespace ReSizeWindow
         public bool MoveTouching;
     }
 
-    // One Win+drag gesture: works out the geometry for each mouse move, including snapping
+    // One hold key + drag gesture: works out the geometry for each mouse move, including snapping
     // and the touching windows that follow the dragged one.
     internal sealed class DragSession
     {

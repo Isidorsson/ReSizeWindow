@@ -8,6 +8,8 @@ $sources = @(
     (Join-Path $PSScriptRoot 'src\WindowMath.cs'),
     (Join-Path $PSScriptRoot 'src\Snapping.cs'),
     (Join-Path $PSScriptRoot 'src\TouchGroup.cs'),
+    (Join-Path $PSScriptRoot 'src\Native.cs'),
+    (Join-Path $PSScriptRoot 'src\HoldKey.cs'),
     (Join-Path $PSScriptRoot 'src\StartMenuPolicy.cs'),
     (Join-Path $PSScriptRoot 'src\TilingLayout.cs'),
     (Join-Path $PSScriptRoot 'src\TilingOrder.cs')

@@ -23,6 +23,7 @@ namespace ReSizeWindow
 
             var menu = new ContextMenuStrip();
             menu.Items.Add(enabledItem);
+            menu.Items.Add(CreateHoldKeyItem());
             menu.Items.Add(CreateAutoTilingItem());
             menu.Items.Add(CreateBlockLeftWinItem());
             menu.Items.Add(CreateAutostartItem());
@@ -80,7 +81,29 @@ namespace ReSizeWindow
             bool enabled = drag.Enabled;
             enabledItem.Checked = enabled;
             notifyIcon.Icon = icons.For(enabled);
-            notifyIcon.Text = enabled ? Program.AppName + ": Win+LMB move, Win+RMB resize" : Program.AppName + ": paused";
+            notifyIcon.Text = Program.AppName + (enabled ? string.Format(": {0}+LMB move, {0}+RMB resize", drag.HoldKey) : ": paused");
+        }
+
+        private ToolStripMenuItem CreateHoldKeyItem()
+        {
+            var parent = new ToolStripMenuItem("Hold key");
+            foreach (HoldKey key in Enum.GetValues(typeof(HoldKey)))
+            {
+                HoldKey choice = key;
+                parent.DropDownItems.Add(new ToolStripMenuItem(choice.ToString(), null, delegate { SetHoldKey(choice); }));
+            }
+            parent.DropDownOpening += delegate
+            {
+                foreach (ToolStripMenuItem item in parent.DropDownItems) item.Checked = item.Text == drag.HoldKey.ToString();
+            };
+            return parent;
+        }
+
+        private void SetHoldKey(HoldKey key)
+        {
+            Settings.HoldKey = key;
+            drag.HoldKey = key;
+            ShowState();
         }
 
         private ToolStripMenuItem CreateBlockLeftWinItem()

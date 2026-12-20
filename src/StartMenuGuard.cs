@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace ReSizeWindow
 {
-    // Stops the Start menu opening on Win release by swallowing the release and replaying it
-    // after a no-op key, so Windows sees Win as used in a combo.
+    // Stops the Start menu opening on Win release, and the menu bar activating on Alt release, by swallowing
+    // the release and replaying it after a no-op key, so Windows sees the key as used in a combo.
     internal sealed class StartMenuGuard : IDisposable
     {
         public readonly StartMenuPolicy Policy = new StartMenuPolicy();
@@ -36,21 +36,22 @@ namespace ReSizeWindow
             if (nCode >= 0)
             {
                 var info = (Native.KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(Native.KBDLLHOOKSTRUCT));
-                if (IsPhysicalWinRelease(wParam.ToInt32(), info) && Policy.ShouldMaskRelease(info.vkCode == Native.VK_LWIN))
+                HoldKey? key = HoldKeys.FromVirtualKey(info.vkCode);
+                if (key.HasValue && IsPhysicalRelease(wParam.ToInt32(), info) && Policy.ShouldMaskRelease(key.Value, info.vkCode == Native.VK_LWIN))
                 {
                     TapMaskKey();
-                    Native.keybd_event((byte)info.vkCode, 0, Native.KEYEVENTF_KEYUP | Native.KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
+                    uint extended = key == HoldKey.Win ? Native.KEYEVENTF_EXTENDEDKEY : 0;
+                    Native.keybd_event((byte)info.vkCode, (byte)info.scanCode, Native.KEYEVENTF_KEYUP | extended, UIntPtr.Zero);
                     return new IntPtr(1);
                 }
             }
             return Native.CallNextHookEx(hook, nCode, wParam, lParam);
         }
 
-        private static bool IsPhysicalWinRelease(int message, Native.KBDLLHOOKSTRUCT info)
+        private static bool IsPhysicalRelease(int message, Native.KBDLLHOOKSTRUCT info)
         {
             bool isRelease = message == Native.WM_KEYUP || message == Native.WM_SYSKEYUP;
-            bool isWin = info.vkCode == Native.VK_LWIN || info.vkCode == Native.VK_RWIN;
-            return isRelease && isWin && (info.flags & Native.LLKHF_INJECTED) == 0;
+            return isRelease && (info.flags & Native.LLKHF_INJECTED) == 0;
         }
     }
 }
